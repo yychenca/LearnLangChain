@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 3: Memory & Conversation | LangChain Course</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+        <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.95;
+            margin-bottom: 5px;
+        }
+
+        .progress {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        h4 {
+            color: #555;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            color: #e83e8c;
+        }
+
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            color: #f8f8f2;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .info-box {
+            background-color: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .success-box {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .highlight-box {
+            background-color: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .diagram-box {
+            background-color: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background-color: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #764ba2;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background-color: white;
+            border-radius: 8px;
+            margin-top: 40px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Day 3: Memory & Conversation Management</h1>
+            <p class="progress">Day 3 of 10 | LangChain Fundamentals</p>
+        </header>
+
+        <nav>
+            <a href="../README.md">← Course Home</a>
+            <a href="#introduction">Introduction</a>
+            <a href="#concepts">Concepts</a>
+            <a href="#examples">Examples</a>
+        </nav>
+
+        <section id="introduction">
+            <h2>Introduction: Teaching AI to Remember</h2>
+
+            <div class="analogy">
+                <strong>Imagine this:</strong> You're having a conversation with someone who forgets everything you said after each sentence. Frustrating, right? That's how LLMs work by default - they're stateless. Memory changes everything.
+            </div>
+
+            <p>
+                Without memory, every LLM call is independent. The model doesn't remember what you discussed two messages ago.
+                <strong>Memory</strong> gives your AI the ability to maintain context across multiple interactions.
+            </p>
+
+            <h3>Why Memory Matters</h3>
+            <ul>
+                <li><strong>Natural Conversations:</strong> Chat flows naturally with context</li>
+                <li><strong>Personalization:</strong> Remember user preferences and history</li>
+                <li><strong>Complex Tasks:</strong> Multi-turn workflows become possible</li>
+                <li><strong>Better UX:</strong> Users don't repeat themselves</li>
+            </ul>
+        </section>
+
+        <section id="concepts">
+            <h2>Core Concepts</h2>
+
+            <h3>1. Message History</h3>
+            <p>The simplest form of memory: keep a list of all messages.</p>
+            <pre><code class="language-python">from langchain.memory import ChatMessageHistory
+
+history = ChatMessageHistory()
+history.add_user_message("Hi, I'm Alice")
+history.add_ai_message("Hello Alice! How can I help you?")
+history.add_user_message("What's my name?")
+history.add_ai_message("Your name is Alice!")
+
+print(history.messages)</code></pre>
+
+            <h3>2. Memory Types</h3>
+            <ul>
+                <li><strong>BufferMemory:</strong> Keeps all messages</li>
+                <li><strong>BufferWindowMemory:</strong> Keeps last N messages</li>
+                <li><strong>SummaryMemory:</strong> Summarizes old messages</li>
+                <li><strong>EntityMemory:</strong> Extracts and stores facts about entities</li>
+            </ul>
+
+            <h3>3. Using Memory in Chains</h3>
+            <pre><code class="language-python">from langchain.memory import ConversationBufferMemory
+from langchain.chains import ConversationChain
+
+memory = ConversationBufferMemory()
+conversation = ConversationChain(llm=llm, memory=memory)
+
+conversation.predict(input="Hi, I'm Bob")
+conversation.predict(input="What's my name?")  # Remembers "Bob"!</code></pre>
+        </section>
+
+        <section id="examples">
+            <h2>Practical Examples</h2>
+
+            <h3>Example: Personal Assistant with Memory</h3>
+            <pre><code class="language-python">from llm_config import get_llm
+from langchain.memory import ConversationBufferWindowMemory
+from langchain.chains import ConversationChain
+
+llm = get_llm()
+memory = ConversationBufferWindowMemory(k=5)  # Remember last 5 exchanges
+
+conversation = ConversationChain(
+    llm=llm,
+    memory=memory,
+    verbose=True
+)
+
+print(conversation.predict(input="My favorite color is blue"))
+print(conversation.predict(input="I have a dog named Max"))
+print(conversation.predict(input="What do you know about me?"))</code></pre>
+
+            <div class="key-takeaway">
+                <h3>Key Takeaways</h3>
+                <ul>
+                    <li>Memory enables contextual conversations</li>
+                    <li>Choose memory type based on your needs</li>
+                    <li>Window memory saves tokens for long conversations</li>
+                    <li>Always consider privacy with stored data</li>
+                </ul>
+            </div>
+        </section>
+
+        <div class="navigation-buttons">
+            <a href="../day-02-chains-and-lcel/lesson.html" class="btn">← Day 2</a>
+            <a href="../day-04-agents-and-tools/lesson.html" class="btn">Next: Day 4 →</a>
+        </div>
+    </div>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

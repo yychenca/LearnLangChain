@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 5: RAG & Vector Stores | LangChain Course</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+        <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.95;
+            margin-bottom: 5px;
+        }
+
+        .progress {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        h4 {
+            color: #555;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            color: #e83e8c;
+        }
+
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            color: #f8f8f2;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .info-box {
+            background-color: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .success-box {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .highlight-box {
+            background-color: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .diagram-box {
+            background-color: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background-color: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #764ba2;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background-color: white;
+            border-radius: 8px;
+            margin-top: 40px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Day 5: RAG & Vector Stores</h1>
+            <p class="progress">Day 5 of 10 | LangChain Fundamentals</p>
+        </header>
+
+        <nav>
+            <a href="../README.md">← Course Home</a>
+            <a href="#introduction">Introduction</a>
+            <a href="#concepts">Concepts</a>
+            <a href="#examples">Examples</a>
+        </nav>
+
+        <section id="introduction">
+            <h2>Introduction: Teaching AI to Remember Everything</h2>
+
+            <div class="analogy">
+                <strong>Imagine this:</strong> You're writing a research paper about a 1000-page book. You can't memorize every detail, so you create index cards with key points and page numbers. When you need information, you quickly find the relevant cards. That's exactly what RAG does for AI!
+            </div>
+
+            <p>
+                Until now, LLMs could only use information from their training data (which has a cutoff date) or from conversation memory (which is limited). <strong>RAG (Retrieval-Augmented Generation)</strong> changes this by allowing LLMs to:
+            </p>
+
+            <ul>
+                <li><strong>Access custom documents:</strong> Your company docs, research papers, books</li>
+                <li><strong>Find relevant information:</strong> Search through millions of documents instantly</li>
+                <li><strong>Generate accurate answers:</strong> Based on retrieved context</li>
+                <li><strong>Stay up-to-date:</strong> Use the latest information, not just training data</li>
+                <li><strong>Cite sources:</strong> Know where information came from</li>
+            </ul>
+
+            <h3>The RAG Process</h3>
+            <div class="diagram">
+User Question
+    ↓
+Convert to Vector (Embedding)
+    ↓
+Search Vector Store
+    ↓
+Retrieve Relevant Documents
+    ↓
+Combine Question + Documents
+    ↓
+Send to LLM
+    ↓
+Generate Answer with Context
+            </div>
+        </section>
+
+        <section id="concepts">
+            <h2>Core Concepts</h2>
+
+            <h3>1. Embeddings: Turning Text into Numbers</h3>
+            <p>
+                <strong>Embeddings</strong> are numerical representations of text that capture semantic meaning.
+            </p>
+
+            <div class="analogy">
+                Similar to how GPS coordinates represent locations, embeddings represent text meaning in high-dimensional space. Similar meanings = nearby coordinates.
+            </div>
+
+            <ul>
+                <li><strong>"dog"</strong> and <strong>"puppy"</strong> have similar embeddings</li>
+                <li><strong>"king"</strong> - <strong>"man"</strong> + <strong>"woman"</strong> ≈ <strong>"queen"</strong></li>
+                <li>Typical embedding: 768 or 1536 dimensions (numbers)</li>
+            </ul>
+
+            <pre><code class="language-python">from langchain.embeddings import OpenAIEmbeddings
+
+embeddings = OpenAIEmbeddings()
+vector = embeddings.embed_query("Hello world")
+# Returns: [0.123, -0.456, 0.789, ...] (1536 numbers)</code></pre>
+
+            <h3>2. Vector Stores: Databases for Embeddings</h3>
+            <p>
+                Vector stores are specialized databases that:
+            </p>
+            <ul>
+                <li>Store embeddings efficiently</li>
+                <li>Perform similarity search (find similar vectors)</li>
+                <li>Scale to millions of documents</li>
+            </ul>
+
+            <p><strong>Popular vector stores:</strong></p>
+            <ul>
+                <li><strong>Chroma</strong> - Simple, local, great for development</li>
+                <li><strong>FAISS</strong> - Fast, Facebook's library</li>
+                <li><strong>Pinecone</strong> - Cloud-based, production-ready</li>
+                <li><strong>Weaviate</strong> - Open-source, feature-rich</li>
+            </ul>
+
+            <h3>3. Document Loaders</h3>
+            <p>Load documents from various sources:</p>
+            <pre><code class="language-python">from langchain.document_loaders import TextLoader, PDFLoader, WebBaseLoader
+
+# Load text file
+loader = TextLoader("document.txt")
+docs = loader.load()
+
+# Load PDF
+pdf_loader = PDFLoader("paper.pdf")
+pdf_docs = pdf_loader.load()
+
+# Load website
+web_loader = WebBaseLoader("https://example.com")
+web_docs = web_loader.load()</code></pre>
+
+            <h3>4. Text Splitters</h3>
+            <p>Break large documents into chunks:</p>
+            <pre><code class="language-python">from langchain.text_splitter import RecursiveCharacterTextSplitter
+
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=1000,      # Characters per chunk
+    chunk_overlap=200     # Overlap between chunks
+)
+
+chunks = splitter.split_documents(docs)</code></pre>
+
+            <p><strong>Why split documents?</strong></p>
+            <ul>
+                <li>LLMs have context limits (e.g., 4000 tokens)</li>
+                <li>Smaller chunks = more precise retrieval</li>
+                <li>Better matching with user questions</li>
+            </ul>
+
+            <h3>5. Similarity Search</h3>
+            <p>Find most relevant chunks for a query:</p>
+            <pre><code class="language-python">from langchain.vectorstores import Chroma
+
+# Create vector store
+vectorstore = Chroma.from_documents(
+    documents=chunks,
+    embedding=embeddings
+)
+
+# Search
+results = vectorstore.similarity_search(
+    "What is LangChain?",
+    k=3  # Return top 3 matches
+)
+
+for doc in results:
+    print(doc.page_content)</code></pre>
+
+            <h3>6. Retrieval Chain</h3>
+            <p>Combine retrieval with LLM generation:</p>
+            <pre><code class="language-python">from langchain.chains import RetrievalQA
+
+qa_chain = RetrievalQA.from_chain_type(
+    llm=llm,
+    retriever=vectorstore.as_retriever(),
+    return_source_documents=True
+)
+
+result = qa_chain({"query": "What is RAG?"})
+print(result["result"])  # Answer
+print(result["source_documents"])  # Sources used</code></pre>
+        </section>
+
+        <section id="examples">
+            <h2>Practical Examples</h2>
+
+            <h3>Example 1: Simple Document Q&A</h3>
+            <pre><code class="language-python">from llm_config import get_llm
+from langchain.document_loaders import TextLoader
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain.embeddings import OpenAIEmbeddings
+from langchain.vectorstores import Chroma
+
+# 1. Load document
+loader = TextLoader("company_docs.txt")
+documents = loader.load()
+
+# 2. Split into chunks
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=1000,
+    chunk_overlap=200
+)
+chunks = splitter.split_documents(documents)
+
+# 3. Create embeddings and vector store
+embeddings = OpenAIEmbeddings()
+vectorstore = Chroma.from_documents(chunks, embeddings)
+
+# 4. Create retrieval chain
+llm = get_llm()
+qa_chain = RetrievalQA.from_chain_type(
+    llm=llm,
+    retriever=vectorstore.as_retriever(search_kwargs={"k": 3})
+)
+
+# 5. Ask questions
+answer = qa_chain({"query": "What are the vacation policies?"})
+print(answer["result"])</code></pre>
+
+            <h3>Example 2: Multiple Document Types</h3>
+            <pre><code class="language-python">from langchain.document_loaders import (
+    DirectoryLoader,
+    TextLoader,
+    PDFLoader
+)
+
+# Load all text files from directory
+txt_loader = DirectoryLoader(
+    "docs/",
+    glob="**/*.txt",
+    loader_cls=TextLoader
+)
+
+# Load all PDFs
+pdf_loader = DirectoryLoader(
+    "docs/",
+    glob="**/*.pdf",
+    loader_cls=PDFLoader
+)
+
+# Combine all documents
+all_docs = txt_loader.load() + pdf_loader.load()
+print(f"Loaded {len(all_docs)} documents")</code></pre>
+
+            <h3>Example 3: Persistent Vector Store</h3>
+            <pre><code class="language-python"># Create persistent vector store
+vectorstore = Chroma.from_documents(
+    documents=chunks,
+    embedding=embeddings,
+    persist_directory="./chroma_db"  # Save to disk
+)
+
+# Later, load existing store
+vectorstore = Chroma(
+    persist_directory="./chroma_db",
+    embedding_function=embeddings
+)
+
+# No need to re-embed documents!</code></pre>
+
+            <div class="key-takeaway">
+                <h3>Key Takeaways</h3>
+                <ul>
+                    <li><strong>RAG = Retrieval + Generation</strong> - Find relevant info, then generate answer</li>
+                    <li><strong>Embeddings</strong> - Convert text to vectors that capture meaning</li>
+                    <li><strong>Vector Stores</strong> - Databases optimized for similarity search</li>
+                    <li><strong>Document Loaders</strong> - Import documents from various sources</li>
+                    <li><strong>Text Splitters</strong> - Break documents into manageable chunks</li>
+                    <li><strong>Retrieval Chains</strong> - Combine retrieval with LLM for Q&A</li>
+                </ul>
+            </div>
+
+            <h3>RAG vs. Fine-tuning</h3>
+            <table style="width:100%; border-collapse: collapse; margin: 20px 0;">
+                <tr style="background: #667eea; color: white;">
+                    <th style="padding: 10px; border: 1px solid #ddd;">Aspect</th>
+                    <th style="padding: 10px; border: 1px solid #ddd;">RAG</th>
+                    <th style="padding: 10px; border: 1px solid #ddd;">Fine-tuning</th>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;"><strong>Update frequency</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Real-time</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Requires retraining</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;"><strong>Cost</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Low (storage + embedding)</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">High (GPU training)</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;"><strong>Setup time</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Minutes</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Hours to days</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;"><strong>Source attribution</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Easy (return sources)</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Impossible</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;"><strong>Use case</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Knowledge retrieval</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Behavior/style learning</td>
+                </tr>
+            </table>
+
+            <h3>Common RAG Patterns</h3>
+
+            <p><strong>1. Simple RAG:</strong> Query → Retrieve → Generate</p>
+            <p><strong>2. Conversational RAG:</strong> Chat history + Query → Retrieve → Generate</p>
+            <p><strong>3. Multi-query RAG:</strong> Generate multiple queries → Retrieve from all → Generate</p>
+            <p><strong>4. Re-ranking RAG:</strong> Retrieve many → Re-rank by relevance → Use top K → Generate</p>
+        </section>
+
+        <div class="navigation-buttons">
+            <a href="../day-04-agents-and-tools/lesson.html" class="btn">← Day 4</a>
+            <a href="../day-06-advanced-rag/lesson.html" class="btn">Next: Day 6 →</a>
+        </div>
+    </div>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

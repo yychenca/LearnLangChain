@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 6: Advanced RAG Techniques | LangChain Course</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+        <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.95;
+            margin-bottom: 5px;
+        }
+
+        .progress {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        h4 {
+            color: #555;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            color: #e83e8c;
+        }
+
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            color: #f8f8f2;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .info-box {
+            background-color: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .success-box {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .highlight-box {
+            background-color: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .diagram-box {
+            background-color: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background-color: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #764ba2;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background-color: white;
+            border-radius: 8px;
+            margin-top: 40px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Day 6: Advanced RAG Techniques</h1>
+            <p class="progress">Day 6 of 10 | LangChain Fundamentals</p>
+        </header>
+
+        <nav>
+            <a href="../README.md">← Course Home</a>
+            <a href="#introduction">Introduction</a>
+            <a href="#concepts">Concepts</a>
+            <a href="#examples">Examples</a>
+        </nav>
+
+        <section id="introduction">
+            <h2>Introduction: Beyond Basic RAG</h2>
+
+            <div class="analogy">
+                <strong>Imagine this:</strong> You're searching for "best Italian restaurants." A basic search returns results with the word "Italian." An advanced search understands you want restaurants, not recipes, rewrites your query to include "dining" and "reviews," and ranks results by relevance. That's what advanced RAG does!
+            </div>
+
+            <p>
+                Day 5 taught you basic RAG: retrieve documents, generate answers. But production RAG systems face challenges:
+            </p>
+
+            <ul>
+                <li><strong>Poor query formulation:</strong> Users don't always ask questions optimally</li>
+                <li><strong>Too many/few results:</strong> Basic retrieval isn't always accurate</li>
+                <li><strong>Lost in context:</strong> Most relevant info buried in long documents</li>
+                <li><strong>Missing nuance:</strong> Semantic search alone misses exact matches</li>
+                <li><strong>No diversity:</strong> All results say the same thing differently</li>
+            </ul>
+
+            <p>
+                <strong>Advanced RAG techniques</strong> solve these problems with:
+            </p>
+
+            <ul>
+                <li><strong>Query transformation</strong> - Rewrite queries for better retrieval</li>
+                <li><strong>Multi-query retrieval</strong> - Generate multiple search queries</li>
+                <li><strong>Re-ranking</strong> - Retrieve many, rank by relevance, use top results</li>
+                <li><strong>Hybrid search</strong> - Combine semantic + keyword search</li>
+                <li><strong>Contextual compression</strong> - Extract only relevant parts</li>
+                <li><strong>Parent-child documents</strong> - Search summaries, retrieve full docs</li>
+            </ul>
+
+            <h3>Advanced RAG Pipeline</h3>
+            <div class="diagram">
+User Query
+    ↓
+Query Transformation (rewrite/expand)
+    ↓
+Multi-Query Generation (3-5 variations)
+    ↓
+Hybrid Search (semantic + keyword)
+    ↓
+Retrieve Many Documents (k=20)
+    ↓
+Re-rank by Relevance
+    ↓
+Contextual Compression (extract relevant parts)
+    ↓
+Use Top Results (k=3)
+    ↓
+Generate Answer with LLM
+            </div>
+        </section>
+
+        <section id="concepts">
+            <h2>Core Advanced Techniques</h2>
+
+            <h3>1. Query Transformation</h3>
+            <p>
+                Rewrite user queries to improve retrieval quality.
+            </p>
+
+            <div class="comparison">
+                <strong>Original query:</strong> "How to make commits?"<br>
+                <strong>Transformed:</strong> "What are best practices for writing Git commit messages?"
+            </div>
+
+            <pre><code class="language-python">from langchain.chains import LLMChain
+from langchain.prompts import PromptTemplate
+
+# Query rewriting prompt
+rewrite_prompt = PromptTemplate(
+    template="""Rewrite this query to be more specific and searchable:
+
+Query: {query}
+
+Rewritten query:""",
+    input_variables=["query"]
+)
+
+rewrite_chain = rewrite_prompt | llm | StrOutputParser()
+improved_query = rewrite_chain.invoke({"query": "commits"})</code></pre>
+
+            <h3>2. Multi-Query Retrieval</h3>
+            <p>
+                Generate multiple query variations to retrieve diverse results.
+            </p>
+
+            <pre><code class="language-python">from langchain.retrievers import MultiQueryRetriever
+
+# Automatically generates 3-5 query variations
+multi_query_retriever = MultiQueryRetriever.from_llm(
+    retriever=vectorstore.as_retriever(),
+    llm=llm
+)
+
+# Single query → Multiple searches → Combined results
+docs = multi_query_retriever.get_relevant_documents(
+    "What is test-driven development?"
+)
+
+# Might generate queries like:
+# - "Explain TDD methodology"
+# - "How does test-driven development work?"
+# - "TDD best practices and principles"</code></pre>
+
+            <h3>3. Re-ranking with Cross-Encoder</h3>
+            <p>
+                Retrieve many documents, then re-rank by true relevance.
+            </p>
+
+            <pre><code class="language-python">from langchain.retrievers import ContextualCompressionRetriever
+from langchain.retrievers.document_compressors import CohereRerank
+
+# Get 20 results from vector store
+base_retriever = vectorstore.as_retriever(search_kwargs={"k": 20})
+
+# Re-rank and keep top 3
+compressor = CohereRerank(top_n=3)
+compression_retriever = ContextualCompressionRetriever(
+    base_compressor=compressor,
+    base_retriever=base_retriever
+)
+
+# Returns only 3 most relevant after re-ranking
+docs = compression_retriever.get_relevant_documents("query")</code></pre>
+
+            <h3>4. Hybrid Search</h3>
+            <p>
+                Combine semantic search (embeddings) with keyword search (BM25).
+            </p>
+
+            <div class="comparison">
+                <strong>Semantic search:</strong> Finds "car" when you search "automobile"<br>
+                <strong>Keyword search:</strong> Finds exact phrase "model X123"<br>
+                <strong>Hybrid:</strong> Best of both worlds!
+            </div>
+
+            <pre><code class="language-python">from langchain.retrievers import BM25Retriever, EnsembleRetriever
+
+# Keyword-based retrieval
+bm25_retriever = BM25Retriever.from_documents(documents)
+bm25_retriever.k = 5
+
+# Semantic retrieval
+vector_retriever = vectorstore.as_retriever(search_kwargs={"k": 5})
+
+# Combine with weighted ensemble
+ensemble_retriever = EnsembleRetriever(
+    retrievers=[bm25_retriever, vector_retriever],
+    weights=[0.4, 0.6]  # 40% keyword, 60% semantic
+)</code></pre>
+
+            <h3>5. Contextual Compression</h3>
+            <p>
+                Extract only the relevant parts of retrieved documents.
+            </p>
+
+            <pre><code class="language-python">from langchain.retrievers.document_compressors import LLMChainExtractor
+
+# Extract relevant sentences from documents
+compressor = LLMChainExtractor.from_llm(llm)
+
+compression_retriever = ContextualCompressionRetriever(
+    base_compressor=compressor,
+    base_retriever=vectorstore.as_retriever()
+)
+
+# Returns compressed docs with only relevant content
+compressed_docs = compression_retriever.get_relevant_documents(
+    "What are git best practices?"
+)
+
+# Original: 1000 chars → Compressed: 200 chars (relevant parts)</code></pre>
+
+            <h3>6. Parent-Child Documents</h3>
+            <p>
+                Index small chunks for search, retrieve larger parent documents.
+            </p>
+
+            <pre><code class="language-python">from langchain.retrievers import ParentDocumentRetriever
+from langchain.storage import InMemoryStore
+
+# Small chunks for indexing (better search)
+child_splitter = RecursiveCharacterTextSplitter(chunk_size=200)
+
+# Large chunks for context (better answers)
+parent_splitter = RecursiveCharacterTextSplitter(chunk_size=1000)
+
+# Store parent documents
+store = InMemoryStore()
+
+retriever = ParentDocumentRetriever(
+    vectorstore=vectorstore,
+    docstore=store,
+    child_splitter=child_splitter,
+    parent_splitter=parent_splitter
+)
+
+# Searches small chunks, returns large parents</code></pre>
+
+            <h3>7. Self-Querying Retriever</h3>
+            <p>
+                Automatically extract metadata filters from natural language queries.
+            </p>
+
+            <pre><code class="language-python">from langchain.retrievers import SelfQueryRetriever
+from langchain.chains.query_constructor.base import AttributeInfo
+
+# Define metadata schema
+metadata_field_info = [
+    AttributeInfo(
+        name="topic",
+        description="The topic of the document",
+        type="string"
+    ),
+    AttributeInfo(
+        name="difficulty",
+        description="The difficulty level (beginner/intermediate/advanced)",
+        type="string"
+    )
+]
+
+retriever = SelfQueryRetriever.from_llm(
+    llm=llm,
+    vectorstore=vectorstore,
+    document_contents="Software development best practices",
+    metadata_field_info=metadata_field_info
+)
+
+# Query: "beginner git tutorials"
+# Automatically extracts: topic="git", difficulty="beginner"</code></pre>
+        </section>
+
+        <section id="examples">
+            <h2>Practical Patterns</h2>
+
+            <h3>Pattern 1: Query Expansion Pipeline</h3>
+            <pre><code class="language-python"># Complete query improvement pipeline
+from langchain.prompts import PromptTemplate
+from langchain.schema.output_parser import StrOutputParser
+
+# Step 1: Expand query with context
+expansion_prompt = PromptTemplate.from_template(
+    """Given the query: {query}
+
+Generate 3 related search queries that would help find relevant information:
+1."""
+)
+
+expansion_chain = expansion_prompt | llm | StrOutputParser()
+
+# Step 2: Search with all queries
+def expanded_search(query: str) -> list:
+    # Generate expansions
+    expanded = expansion_chain.invoke({"query": query})
+    queries = [query] + expanded.split("\n")
+
+    # Search with each
+    all_docs = []
+    for q in queries:
+        docs = vectorstore.similarity_search(q, k=3)
+        all_docs.extend(docs)
+
+    # Deduplicate
+    unique_docs = list(set(all_docs))
+    return unique_docs[:5]</code></pre>
+
+            <h3>Pattern 2: Two-Stage Retrieval</h3>
+            <pre><code class="language-python"># Stage 1: Retrieve many (fast, less accurate)
+# Stage 2: Re-rank (slower, more accurate)
+
+def two_stage_retrieval(query: str, k_retrieve=20, k_final=3):
+    # Stage 1: Fast retrieval
+    initial_docs = vectorstore.similarity_search(query, k=k_retrieve)
+
+    # Stage 2: Re-rank with LLM
+    rerank_prompt = PromptTemplate.from_template(
+        """Rate the relevance of this document to the query on a scale of 1-10:
+
+Query: {query}
+Document: {document}
+
+Relevance score:"""
+    )
+
+    scores = []
+    for doc in initial_docs:
+        score = rerank_chain.invoke({
+            "query": query,
+            "document": doc.page_content
+        })
+        scores.append((doc, int(score)))
+
+    # Sort by score and return top k
+    sorted_docs = sorted(scores, key=lambda x: x[1], reverse=True)
+    return [doc for doc, score in sorted_docs[:k_final]]</code></pre>
+
+            <div class="key-takeaway">
+                <h3>Key Takeaways</h3>
+                <ul>
+                    <li><strong>Query transformation</strong> improves search by rewriting queries</li>
+                    <li><strong>Multi-query</strong> retrieves from multiple angles</li>
+                    <li><strong>Re-ranking</strong> finds truly relevant docs from large set</li>
+                    <li><strong>Hybrid search</strong> combines semantic + keyword matching</li>
+                    <li><strong>Compression</strong> extracts only relevant content</li>
+                    <li><strong>Parent-child</strong> balances search precision with answer quality</li>
+                    <li><strong>Self-querying</strong> automatically applies metadata filters</li>
+                </ul>
+            </div>
+
+            <h3>When to Use Each Technique</h3>
+            <table style="width:100%; border-collapse: collapse; margin: 20px 0;">
+                <tr style="background: #667eea; color: white;">
+                    <th style="padding: 10px; border: 1px solid #ddd;">Technique</th>
+                    <th style="padding: 10px; border: 1px solid #ddd;">Best For</th>
+                    <th style="padding: 10px; border: 1px solid #ddd;">Cost</th>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;"><strong>Multi-Query</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Ambiguous questions</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Medium</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;"><strong>Re-ranking</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Precision critical</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">High</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;"><strong>Hybrid Search</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Technical docs, IDs</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Low</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;"><strong>Compression</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Long documents</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Medium</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;"><strong>Parent-Child</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Books, articles</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Medium</td>
+                </tr>
+            </table>
+        </section>
+
+        <div class="navigation-buttons">
+            <a href="../day-05-rag-and-vector-stores/lesson.html" class="btn">← Day 5</a>
+            <a href="../day-07-langgraph-basics/lesson.html" class="btn">Next: Day 7 →</a>
+        </div>
+    </div>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

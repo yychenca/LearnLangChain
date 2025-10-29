@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Day 7: LangGraph Basics | LangChain Course</title>
+ <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.95;
+            margin-bottom: 5px;
+        }
+
+        .progress {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        h4 {
+            color: #555;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            color: #e83e8c;
+        }
+
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            color: #f8f8f2;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .info-box {
+            background-color: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .success-box {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .highlight-box {
+            background-color: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .diagram-box {
+            background-color: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background-color: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #764ba2;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background-color: white;
+            border-radius: 8px;
+            margin-top: 40px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+ <div class="container">
+ <header>
+ <h1>Day 7: LangGraph Basics</h1>
+ <p class="progress">Day 7 of 10 | Building Stateful AI Applications</p>
+ </header>
+
+ <nav>
+ <a href="../README.md">← Course Home</a>
+ <a href="#introduction">Introduction</a>
+ <a href="#concepts">Concepts</a>
+ <a href="#examples">Examples</a>
+ </nav>
+
+ <section id="introduction">
+ <h2>Introduction: From Chains to Graphs</h2>
+
+ <div class="analogy">
+ <strong>Imagine this:</strong> A chain is like following a recipe step-by-step. But what if you need to taste and adjust? Or branch based on results? That's where graphs come in - they allow conditional logic, loops, and state management that chains can't handle.
+ </div>
+
+ <p>
+ You've learned chains (Days 1-6), which are great for linear workflows. But real AI applications often need:
+ </p>
+
+ <ul>
+ <li><strong>State management:</strong> Remember information across steps</li>
+ <li><strong>Conditional branching:</strong> "If X, do Y, else do Z"</li>
+ <li><strong>Loops:</strong> Retry until success or converge to solution</li>
+ <li><strong>Human-in-the-loop:</strong> Pause for approval</li>
+ <li><strong>Parallelization:</strong> Run multiple paths concurrently</li>
+ <li><strong>Error recovery:</strong> Handle failures gracefully</li>
+ </ul>
+
+ <p>
+ <strong>LangGraph</strong> is a framework for building stateful, multi-actor applications with LLMs. It extends LangChain with graph-based orchestration.
+ </p>
+
+ <h3>Chains vs Graphs</h3>
+ <div class="diagram">
+<strong>Chain (Linear):</strong>
+Input → Step 1 → Step 2 → Step 3 → Output
+
+<strong>Graph (Flexible):</strong>
+ → Step 2
+Input → Step 1 → Step 4 → Output
+ → Step 3
+ ↑ ↓
+ (loop if needed)
+ </div>
+
+ <h3>Key Concepts</h3>
+ <ul>
+ <li><strong>StateGraph:</strong> Define your application as a graph</li>
+ <li><strong>Nodes:</strong> Functions that process state</li>
+ <li><strong>Edges:</strong> Connections between nodes</li>
+ <li><strong>State:</strong> Shared data structure passed between nodes</li>
+ <li><strong>Conditional edges:</strong> Branch based on state</li>
+ <li><strong>Persistence:</strong> Save/load state for long conversations</li>
+ </ul>
+ </section>
+
+ <section id="concepts">
+ <h2>Core Concepts</h2>
+
+ <h3>1. StateGraph</h3>
+ <p>The foundation of LangGraph - defines your application structure.</p>
+
+ <pre><code class="language-python">from langgraph.graph import StateGraph, END
+from typing import TypedDict, Annotated
+import operator
+
+# Define state schema
+class AgentState(TypedDict):
+ messages: Annotated[list, operator.add] # Accumulate messages
+ user_input: str
+ response: str
+
+# Create graph
+workflow = StateGraph(AgentState)
+
+# Add nodes
+workflow.add_node("process", process_node)
+workflow.add_node("respond", respond_node)
+
+# Add edges
+workflow.add_edge("process", "respond")
+workflow.add_edge("respond", END)
+
+# Set entry point
+workflow.set_entry_point("process")
+
+# Compile
+app = workflow.compile()</code></pre>
+
+ <h3>2. Nodes</h3>
+ <p>Functions that take state as input and return state updates.</p>
+
+ <pre><code class="language-python">def process_node(state: AgentState) -> AgentState:
+ """
+ Process user input.
+ """
+ user_input = state["user_input"]
+
+ # Do some processing
+ processed = user_input.upper()
+
+ # Return state updates
+ return {
+ "messages": [{"role": "system", "content": f"Processed: {processed}"}]
+ }
+
+def respond_node(state: AgentState) -> AgentState:
+ """
+ Generate response.
+ """
+ messages = state["messages"]
+
+ # Use LLM to generate response
+ response = llm.invoke(messages)
+
+ return {
+ "response": response.content,
+ "messages": [{"role": "assistant", "content": response.content}]
+ }</code></pre>
+
+ <h3>3. Edges</h3>
+ <p>Connect nodes in your graph.</p>
+
+ <pre><code class="language-python"># Simple edge: Always go from A to B
+workflow.add_edge("node_a", "node_b")
+
+# Conditional edge: Branch based on state
+def should_continue(state: AgentState) -> str:
+ if len(state["messages"]) > 10:
+ return "summarize"
+ else:
+ return "continue"
+
+workflow.add_conditional_edges(
+ "process",
+ should_continue,
+ {
+ "summarize": "summarize_node",
+ "continue": "respond_node"
+ }
+)
+
+# Edge to END: Terminate graph
+workflow.add_edge("final_node", END)</code></pre>
+
+ <h3>4. State Management</h3>
+ <p>State is passed through the graph and can be updated at each node.</p>
+
+ <pre><code class="language-python">from typing import Annotated
+import operator
+
+class ChatState(TypedDict):
+ # Annotated with operator.add: Accumulates values
+ messages: Annotated[list, operator.add]
+
+ # Regular fields: Overwritten on each update
+ current_topic: str
+ user_name: str
+
+ # Custom reducer
+ counter: Annotated[int, lambda x, y: x + y]
+
+# When node returns updates:
+return {
+ "messages": [new_message], # Appended to existing
+ "current_topic": "Python" # Overwrites previous value
+}</code></pre>
+
+ <h3>5. Checkpointing & Persistence</h3>
+ <p>Save conversation state to resume later.</p>
+
+ <pre><code class="language-python">from langgraph.checkpoint.sqlite import SqliteSaver
+
+# Create checkpointer
+memory = SqliteSaver.from_conn_string("conversations.db")
+
+# Compile with checkpointer
+app = workflow.compile(checkpointer=memory)
+
+# Use with thread_id to track conversations
+config = {"configurable": {"thread_id": "user_123"}}
+
+# First message
+app.invoke({"user_input": "Hello"}, config)
+
+# Later... state is automatically restored
+app.invoke({"user_input": "Continue our chat"}, config)</code></pre>
+
+ <h3>6. Streaming</h3>
+ <p>Stream intermediate results as graph executes.</p>
+
+ <pre><code class="language-python"># Stream node outputs
+for output in app.stream({"user_input": "Hello"}):
+ print(output)
+ # Output: {"process": {...}, "respond": {...}}
+
+# Stream tokens from LLM nodes
+for chunk in app.stream(
+ {"user_input": "Tell me a story"},
+ stream_mode="values"
+):
+ print(chunk)</code></pre>
+ </section>
+
+ <section id="examples">
+ <h2>Practical Examples</h2>
+
+ <h3>Example 1: Simple Chatbot</h3>
+ <pre><code class="language-python">from langgraph.graph import StateGraph, END
+from typing import TypedDict, Annotated
+import operator
+
+# State definition
+class ChatState(TypedDict):
+ messages: Annotated[list, operator.add]
+
+# Chat node
+def chat(state: ChatState):
+ messages = state["messages"]
+ response = llm.invoke(messages)
+ return {"messages": [response]}
+
+# Build graph
+workflow = StateGraph(ChatState)
+workflow.add_node("chat", chat)
+workflow.set_entry_point("chat")
+workflow.add_edge("chat", END)
+
+app = workflow.compile()
+
+# Use it
+result = app.invoke({
+ "messages": [{"role": "user", "content": "Hello!"}]
+})
+print(result["messages"][-1]["content"])</code></pre>
+
+ <h3>Example 2: Conditional Routing</h3>
+ <pre><code class="language-python">class RouterState(TypedDict):
+ question: str
+ category: str
+ response: str
+
+def categorize(state: RouterState):
+ """Determine question category."""
+ question = state["question"]
+ # Use LLM to categorize
+ category = categorize_llm.invoke(question)
+ return {"category": category}
+
+def route(state: RouterState) -> str:
+ """Route based on category."""
+ category = state["category"]
+ if category == "technical":
+ return "technical_expert"
+ elif category == "general":
+ return "general_expert"
+ else:
+ return "fallback"
+
+def technical_expert(state: RouterState):
+ response = tech_llm.invoke(state["question"])
+ return {"response": response}
+
+def general_expert(state: RouterState):
+ response = general_llm.invoke(state["question"])
+ return {"response": response}
+
+# Build graph with routing
+workflow = StateGraph(RouterState)
+workflow.add_node("categorize", categorize)
+workflow.add_node("technical_expert", technical_expert)
+workflow.add_node("general_expert", general_expert)
+workflow.add_node("fallback", fallback_handler)
+
+workflow.set_entry_point("categorize")
+workflow.add_conditional_edges(
+ "categorize",
+ route,
+ {
+ "technical_expert": "technical_expert",
+ "general_expert": "general_expert",
+ "fallback": "fallback"
+ }
+)
+
+workflow.add_edge("technical_expert", END)
+workflow.add_edge("general_expert", END)
+workflow.add_edge("fallback", END)
+
+app = workflow.compile()</code></pre>
+
+ <h3>Example 3: Loop Until Success</h3>
+ <pre><code class="language-python">class TaskState(TypedDict):
+ task: str
+ attempts: Annotated[int, lambda x, y: x + y]
+ result: str
+ success: bool
+
+def attempt_task(state: TaskState):
+ task = state["task"]
+ attempts = state.get("attempts", 0)
+
+ # Try to complete task
+ result = execute_task(task)
+ success = validate_result(result)
+
+ return {
+ "attempts": 1,
+ "result": result,
+ "success": success
+ }
+
+def should_retry(state: TaskState) -> str:
+ if state["success"]:
+ return "end"
+ elif state["attempts"] >= 3:
+ return "give_up"
+ else:
+ return "retry"
+
+workflow = StateGraph(TaskState)
+workflow.add_node("attempt", attempt_task)
+workflow.add_node("give_up", give_up_handler)
+
+workflow.set_entry_point("attempt")
+workflow.add_conditional_edges(
+ "attempt",
+ should_retry,
+ {
+ "retry": "attempt", # Loop back!
+ "give_up": "give_up",
+ "end": END
+ }
+)
+workflow.add_edge("give_up", END)
+
+app = workflow.compile()</code></pre>
+
+ <div class="key-takeaway">
+ <h3>Key Takeaways</h3>
+ <ul>
+ <li><strong>StateGraph</strong> - Define applications as graphs with state</li>
+ <li><strong>Nodes</strong> - Functions that process and update state</li>
+ <li><strong>Edges</strong> - Control flow between nodes</li>
+ <li><strong>Conditional routing</strong> - Branch based on state</li>
+ <li><strong>Loops</strong> - Retry or iterate until condition met</li>
+ <li><strong>Persistence</strong> - Save/resume conversations</li>
+ <li><strong>Streaming</strong> - Real-time updates as graph executes</li>
+ </ul>
+ </div>
+
+ <h3>When to Use LangGraph vs Chains</h3>
+ <table style="width:100%; border-collapse: collapse; margin: 20px 0;">
+ <tr style="background: #667eea; color: white;">
+ <th style="padding: 10px; border: 1px solid #ddd;">Use Case</th>
+ <th style="padding: 10px; border: 1px solid #ddd;">Chains</th>
+ <th style="padding: 10px; border: 1px solid #ddd;">LangGraph</th>
+ </tr>
+ <tr>
+ <td style="padding: 10px; border: 1px solid #ddd;">Linear workflow</td>
+ <td style="padding: 10px; border: 1px solid #ddd;"></td>
+ <td style="padding: 10px; border: 1px solid #ddd;"></td>
+ </tr>
+ <tr>
+ <td style="padding: 10px; border: 1px solid #ddd;">Conditional logic</td>
+ <td style="padding: 10px; border: 1px solid #ddd;"></td>
+ <td style="padding: 10px; border: 1px solid #ddd;"></td>
+ </tr>
+ <tr>
+ <td style="padding: 10px; border: 1px solid #ddd;">Loops/retries</td>
+ <td style="padding: 10px; border: 1px solid #ddd;"></td>
+ <td style="padding: 10px; border: 1px solid #ddd;"></td>
+ </tr>
+ <tr>
+ <td style="padding: 10px; border: 1px solid #ddd;">State persistence</td>
+ <td style="padding: 10px; border: 1px solid #ddd;"></td>
+ <td style="padding: 10px; border: 1px solid #ddd;"></td>
+ </tr>
+ <tr>
+ <td style="padding: 10px; border: 1px solid #ddd;">Multi-agent</td>
+ <td style="padding: 10px; border: 1px solid #ddd;"></td>
+ <td style="padding: 10px; border: 1px solid #ddd;"></td>
+ </tr>
+ <tr>
+ <td style="padding: 10px; border: 1px solid #ddd;">Human approval</td>
+ <td style="padding: 10px; border: 1px solid #ddd;"></td>
+ <td style="padding: 10px; border: 1px solid #ddd;"></td>
+ </tr>
+ </table>
+ </section>
+
+ <div class="navigation-buttons">
+ <a href="../day-06-advanced-rag/lesson.html" class="btn">← Day 6</a>
+ <a href="../day-08-conditional-routing/lesson.html" class="btn">Next: Day 8 →</a>
+ </div>
+ </div>
+ <script>hljs.highlightAll();</script>
+</body>
+</html>

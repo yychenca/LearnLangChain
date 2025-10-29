@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 1: Prompts & Basic LLM Calls | LangChain Course</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+        <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.95;
+            margin-bottom: 5px;
+        }
+
+        .progress {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        h4 {
+            color: #555;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            color: #e83e8c;
+        }
+
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            color: #f8f8f2;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .info-box {
+            background-color: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .success-box {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .highlight-box {
+            background-color: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .diagram-box {
+            background-color: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background-color: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #764ba2;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background-color: white;
+            border-radius: 8px;
+            margin-top: 40px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Day 1: Prompts & Basic LLM Calls</h1>
+            <p class="progress">Day 1 of 10 | LangChain Fundamentals</p>
+        </header>
+
+        <nav>
+            <a href="../README.md">← Course Home</a>
+            <a href="#introduction">Introduction</a>
+            <a href="#concepts">Concepts</a>
+            <a href="#examples">Examples</a>
+            <a href="#takeaways">Key Takeaways</a>
+        </nav>
+
+        <section id="introduction">
+            <h2>Introduction: Talking to AI Like a Friend</h2>
+
+            <div class="analogy">
+                <strong>Imagine this:</strong> You have a really smart friend who knows almost everything, but there's a catch - they can only communicate through text messages. How do you ask them questions to get the best answers?
+            </div>
+
+            <p>
+                That's essentially what LangChain helps you do with Large Language Models (LLMs) like GPT-4 or Claude.
+                But instead of just sending random text messages, LangChain provides structured ways to communicate
+                that make your AI interactions more reliable, consistent, and powerful.
+            </p>
+
+            <h3>What is a Prompt?</h3>
+            <p>
+                Think of a prompt as a carefully crafted instruction to an AI. Just like how you'd give clearer instructions
+                to someone helping you ("Please summarize this article in 3 bullet points" vs "Summarize this"),
+                prompts help you get better, more consistent responses from AI.
+            </p>
+
+            <div class="analogy">
+                <strong>Real-world analogy:</strong> A prompt template is like a form letter. You have a basic structure
+                ("Dear [NAME], Thank you for your purchase of [PRODUCT]..."), and you just fill in the blanks for each person.
+                This ensures consistency while allowing customization.
+            </div>
+
+            <h3>Why Use LangChain Instead of Direct API Calls?</h3>
+            <p>You could call OpenAI's API directly, but LangChain provides:</p>
+            <ul>
+                <li><strong>Templates:</strong> Reusable prompt structures</li>
+                <li><strong>Output Parsing:</strong> Converts AI responses into structured data</li>
+                <li><strong>Error Handling:</strong> Manages failures gracefully</li>
+                <li><strong>Provider Flexibility:</strong> Easily switch between OpenAI, Anthropic, etc.</li>
+                <li><strong>Production-Ready Patterns:</strong> Best practices built-in</li>
+            </ul>
+        </section>
+
+        <section id="concepts">
+            <h2>Detailed Concepts</h2>
+
+            <h3>1. Chat Models vs Completion Models</h3>
+            <p>
+                Modern LLMs come in two flavors:
+            </p>
+            <ul>
+                <li><strong>Completion Models:</strong> Take text, continue it (like text autocomplete)</li>
+                <li><strong>Chat Models:</strong> Designed for conversations with roles (system, user, assistant)</li>
+            </ul>
+
+            <div class="mermaid">
+                graph LR
+                    A[Your Application] --> B[LangChain ChatOpenAI]
+                    B --> C[OpenAI API]
+                    C --> D[GPT-4]
+                    D --> C
+                    C --> B
+                    B --> A
+            </div>
+
+            <p>
+                <strong>Chat models</strong> are what we'll focus on because they're more versatile and align better
+                with how we naturally communicate.
+            </p>
+
+            <h3>2. Prompt Templates</h3>
+            <p>
+                A <code>PromptTemplate</code> is a string with placeholder variables that gets filled in with actual values.
+            </p>
+
+            <pre><code class="language-python">from langchain.prompts import ChatPromptTemplate
+
+# Define a template
+template = ChatPromptTemplate.from_messages([
+    ("system", "You are a helpful assistant that translates {input_language} to {output_language}."),
+    ("user", "{text}")
+])
+
+# Use it
+prompt = template.format_messages(
+    input_language="English",
+    output_language="French",
+    text="Hello, how are you?"
+)</code></pre>
+
+            <p>
+                <strong>Why this matters:</strong> You can create one template and reuse it thousands of times
+                with different inputs, ensuring consistent behavior.
+            </p>
+
+            <h3>3. Message Types</h3>
+            <p>Chat models understand three types of messages:</p>
+            <ul>
+                <li><strong>System Message:</strong> Sets the behavior/personality ("You are a helpful coding assistant")</li>
+                <li><strong>User Message:</strong> The user's input</li>
+                <li><strong>Assistant Message:</strong> The AI's previous responses (for conversation history)</li>
+            </ul>
+
+            <div class="analogy">
+                <strong>Analogy:</strong> Think of it like a play:
+                <ul>
+                    <li><strong>System:</strong> Stage directions ("The character is cheerful and optimistic")</li>
+                    <li><strong>User:</strong> One actor's lines</li>
+                    <li><strong>Assistant:</strong> The other actor's lines</li>
+                </ul>
+            </div>
+
+            <h3>4. Output Parsers</h3>
+            <p>
+                LLMs return text, but you often need structured data (JSON, lists, objects). Output parsers
+                automatically convert text responses into Python data structures.
+            </p>
+
+            <pre><code class="language-python">from langchain.output_parsers import PydanticOutputParser
+from pydantic import BaseModel, Field
+
+class Recipe(BaseModel):
+    name: str = Field(description="Name of the dish")
+    ingredients: list[str] = Field(description="List of ingredients")
+    steps: list[str] = Field(description="Cooking steps")
+
+parser = PydanticOutputParser(pydantic_object=Recipe)
+
+# Parser creates instructions for the LLM
+format_instructions = parser.get_format_instructions()
+
+# Later, parse the LLM's response
+recipe = parser.parse(llm_response)</code></pre>
+
+            <h3>5. The Basic Flow</h3>
+            <div class="mermaid">
+                graph TD
+                    A[Create Template] --> B[Fill Template with Data]
+                    B --> C[Send to LLM]
+                    C --> D[Receive Response]
+                    D --> E[Parse Output]
+                    E --> F[Use Structured Data]
+            </div>
+        </section>
+
+        <section id="examples">
+            <h2>Code Examples</h2>
+
+            <h3>Example 1: Basic Chat</h3>
+            <pre><code class="language-python">from langchain_openai import ChatOpenAI
+from langchain.schema import HumanMessage, SystemMessage
+
+# Initialize the model
+llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.7)
+
+# Create messages
+messages = [
+    SystemMessage(content="You are a friendly assistant."),
+    HumanMessage(content="What is LangChain?")
+]
+
+# Get response
+response = llm.invoke(messages)
+print(response.content)</code></pre>
+
+            <p><strong>Why this works:</strong> We're setting the personality (friendly) and asking a question.</p>
+
+            <h3>Example 2: Reusable Template</h3>
+            <pre><code class="language-python">from langchain_openai import ChatOpenAI
+from langchain.prompts import ChatPromptTemplate
+
+# Create reusable template
+template = ChatPromptTemplate.from_messages([
+    ("system", "You are an expert in {subject}."),
+    ("user", "Explain {concept} in simple terms.")
+])
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+# Use it multiple times
+subjects_and_concepts = [
+    ("physics", "quantum entanglement"),
+    ("cooking", "emulsification"),
+    ("music", "chord progressions")
+]
+
+for subject, concept in subjects_and_concepts:
+    prompt = template.format_messages(subject=subject, concept=concept)
+    response = llm.invoke(prompt)
+    print(f"\n{subject.upper()}: {concept}")
+    print(response.content)</code></pre>
+
+            <h3>Example 3: Structured Output</h3>
+            <pre><code class="language-python">from langchain_openai import ChatOpenAI
+from langchain.prompts import ChatPromptTemplate
+from langchain.output_parsers import PydanticOutputParser
+from pydantic import BaseModel, Field
+
+# Define desired output structure
+class MovieReview(BaseModel):
+    title: str = Field(description="Movie title")
+    rating: int = Field(description="Rating from 1-10")
+    summary: str = Field(description="Brief summary")
+    pros: list[str] = Field(description="Positive aspects")
+    cons: list[str] = Field(description="Negative aspects")
+
+parser = PydanticOutputParser(pydantic_object=MovieReview)
+
+# Create template with format instructions
+template = ChatPromptTemplate.from_messages([
+    ("system", "You are a movie critic. {format_instructions}"),
+    ("user", "Review the movie: {movie_name}")
+])
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+# Generate structured review
+prompt = template.format_messages(
+    movie_name="The Matrix",
+    format_instructions=parser.get_format_instructions()
+)
+
+response = llm.invoke(prompt)
+review = parser.parse(response.content)
+
+# Now you have a structured object!
+print(f"Title: {review.title}")
+print(f"Rating: {review.rating}/10")
+print(f"Pros: {', '.join(review.pros)}")</code></pre>
+
+            <p>
+                <strong>The power here:</strong> Instead of parsing text manually, you get a Python object
+                with guaranteed fields that you can use in your application logic.
+            </p>
+        </section>
+
+        <section id="takeaways">
+            <div class="key-takeaway">
+                <h3>Key Takeaways</h3>
+                <ul>
+                    <li><strong>Prompts are instructions:</strong> Clear, structured prompts lead to better LLM responses</li>
+                    <li><strong>Templates = Reusability:</strong> Create once, use many times with different inputs</li>
+                    <li><strong>Message roles matter:</strong> System, User, and Assistant messages serve different purposes</li>
+                    <li><strong>Output parsers = Structure:</strong> Convert text responses into usable Python objects</li>
+                    <li><strong>LangChain abstracts complexity:</strong> Switch LLM providers easily, handle errors gracefully</li>
+                </ul>
+            </div>
+
+            <h3>Further Reading</h3>
+            <ul>
+                <li><a href="https://python.langchain.com/docs/modules/model_io/prompts/">LangChain Prompt Documentation</a></li>
+                <li><a href="https://python.langchain.com/docs/modules/model_io/chat/">Chat Models Guide</a></li>
+                <li><a href="https://python.langchain.com/docs/modules/model_io/output_parsers/">Output Parsers</a></li>
+            </ul>
+
+            <h3>Next Steps</h3>
+            <p>
+                Now that you understand the basics of prompts and LLM calls, head to the <strong>project.ipynb</strong>
+                to practice building your own prompt templates and parsers. You'll create a personal assistant that
+                generates structured workout plans!
+            </p>
+
+            <p><strong>Preview of Day 2:</strong> We'll learn how to chain multiple LLM calls together using
+                LangChain Expression Language (LCEL) to build more complex workflows.</p>
+        </section>
+
+        <div class="navigation-buttons">
+            <a href="../README.md" class="btn btn-secondary">← Course Home</a>
+            <a href="../day-02-chains-and-lcel/lesson.html" class="btn">Next: Day 2 →</a>
+        </div>
+    </div>
+
+    <script>
+        // Initialize syntax highlighting
+        hljs.highlightAll();
+
+        // Initialize Mermaid diagrams
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>

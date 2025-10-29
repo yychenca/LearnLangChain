@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 2: Chains & LCEL | LangChain Course</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+        <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.95;
+            margin-bottom: 5px;
+        }
+
+        .progress {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        h4 {
+            color: #555;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            color: #e83e8c;
+        }
+
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            color: #f8f8f2;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .info-box {
+            background-color: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .success-box {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .highlight-box {
+            background-color: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .diagram-box {
+            background-color: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background-color: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #764ba2;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background-color: white;
+            border-radius: 8px;
+            margin-top: 40px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Day 2: Chains & LCEL</h1>
+            <p class="progress">Day 2 of 10 | LangChain Fundamentals</p>
+        </header>
+
+        <nav>
+            <a href="../README.md">← Course Home</a>
+            <a href="#introduction">Introduction</a>
+            <a href="#concepts">Concepts</a>
+            <a href="#examples">Examples</a>
+            <a href="#takeaways">Key Takeaways</a>
+        </nav>
+
+        <section id="introduction">
+            <h2>Introduction: Connecting the Dots</h2>
+
+            <div class="analogy">
+                <strong>Imagine this:</strong> You're planning a dinner party. First, you need to check what ingredients you have (Step 1). Then, you search for recipes that match those ingredients (Step 2). Finally, you create a shopping list for missing items (Step 3). Each step depends on the previous one - that's a chain!
+            </div>
+
+            <p>
+                In Day 1, we learned to make single calls to an LLM. But real applications often need <strong>multiple steps</strong>:
+                translating text, then summarizing it; researching a topic, then writing about it; analyzing data, then making recommendations.
+            </p>
+
+            <p>
+                This is where <strong>chains</strong> come in. A chain connects multiple operations together, passing outputs from one step as inputs to the next.
+            </p>
+
+            <h3>What is LCEL?</h3>
+            <p>
+                LCEL (LangChain Expression Language) is the modern way to build chains. Think of it like building with LEGO blocks -
+                each piece (prompt, LLM, parser) connects together using the pipe operator <code>|</code>.
+            </p>
+
+            <div class="analogy">
+                <strong>Real-world analogy:</strong> LCEL is like a factory assembly line. Each station (component) does one job,
+                and the product moves smoothly from one station to the next: <code>raw_materials | shaping | painting | packaging</code>
+            </div>
+
+            <h3>Why Use Chains?</h3>
+            <ul>
+                <li><strong>Composability:</strong> Build complex workflows from simple parts</li>
+                <li><strong>Reusability:</strong> Components can be reused in different chains</li>
+                <li><strong>Streaming:</strong> Get results as they're generated, not all at once</li>
+                <li><strong>Parallel Execution:</strong> Run independent steps simultaneously</li>
+                <li><strong>Clarity:</strong> Code reads like a pipeline, easy to understand</li>
+            </ul>
+        </section>
+
+        <section id="concepts">
+            <h2>Detailed Concepts</h2>
+
+            <h3>1. The Pipe Operator</h3>
+            <p>
+                In LCEL, you connect components using <code>|</code> (pipe):
+            </p>
+
+            <pre><code class="language-python">chain = prompt | llm | parser</code></pre>
+
+            <p>
+                This means: "Take the prompt, send it to the LLM, then parse the output."
+            </p>
+
+            <div class="mermaid">
+                graph LR
+                    A[Input Data] --> B[Prompt Template]
+                    B --> C[LLM]
+                    C --> D[Output Parser]
+                    D --> E[Structured Result]
+            </div>
+
+            <h3>2. RunnableSequence</h3>
+            <p>
+                When you use <code>|</code>, LangChain creates a <code>RunnableSequence</code> - an object that knows how to:
+            </p>
+            <ul>
+                <li><strong>invoke():</strong> Run the entire chain with input</li>
+                <li><strong>stream():</strong> Get results as they're generated</li>
+                <li><strong>batch():</strong> Process multiple inputs at once</li>
+            </ul>
+
+            <h3>3. RunnablePassthrough</h3>
+            <p>
+                Sometimes you need to pass data through unchanged or add extra data to the pipeline.
+                <code>RunnablePassthrough</code> does this:
+            </p>
+
+            <pre><code class="language-python">from langchain_core.runnables import RunnablePassthrough
+
+chain = {
+    "original": RunnablePassthrough(),  # Pass input through
+    "uppercase": lambda x: x.upper()     # Transform input
+} | template</code></pre>
+
+            <h3>4. Multiple Chains Together</h3>
+            <p>
+                You can chain chains! One chain's output becomes another chain's input:
+            </p>
+
+            <pre><code class="language-python"># Chain 1: Generate topic ideas
+ideas_chain = ideas_template | llm | parser
+
+# Chain 2: Write article from idea
+article_chain = article_template | llm
+
+# Combined: Generate ideas then write article
+full_chain = ideas_chain | article_chain</code></pre>
+
+            <div class="mermaid">
+                graph TD
+                    A[User Topic] --> B[Ideas Chain]
+                    B --> C[List of Ideas]
+                    C --> D[Article Chain]
+                    D --> E[Complete Article]
+            </div>
+
+            <h3>5. Parallel Execution with RunnableParallel</h3>
+            <p>
+                Run multiple chains simultaneously and combine results:
+            </p>
+
+            <pre><code class="language-python">from langchain_core.runnables import RunnableParallel
+
+parallel = RunnableParallel({
+    "summary": summary_chain,
+    "sentiment": sentiment_chain,
+    "keywords": keyword_chain
+})
+
+# All three run at once!
+result = parallel.invoke({"text": "Your text here"})</code></pre>
+        </section>
+
+        <section id="examples">
+            <h2>Code Examples</h2>
+
+            <h3>Example 1: Simple Chain</h3>
+            <pre><code class="language-python">from llm_config import get_llm
+from langchain.prompts import ChatPromptTemplate
+from langchain.output_parsers import StrOutputParser
+
+llm = get_llm()  # Works with any provider!
+prompt = ChatPromptTemplate.from_template("Tell me a joke about {topic}")
+parser = StrOutputParser()
+
+# Build the chain
+chain = prompt | llm | parser
+
+# Use it
+result = chain.invoke({"topic": "programming"})
+print(result)  # "Why do programmers prefer dark mode?..."</code></pre>
+
+            <h3>Example 2: Multi-Step Translation</h3>
+            <pre><code class="language-python"># Step 1: Translate to French
+translate_prompt = ChatPromptTemplate.from_template(
+    "Translate to French: {text}"
+)
+translate_chain = translate_prompt | llm | StrOutputParser()
+
+# Step 2: Make it formal
+formal_prompt = ChatPromptTemplate.from_template(
+    "Make this more formal: {text}"
+)
+formal_chain = formal_prompt | llm | StrOutputParser()
+
+# Combined chain
+full_chain = (
+    translate_chain
+    | (lambda x: {"text": x})  # Wrap output for next prompt
+    | formal_chain
+)
+
+result = full_chain.invoke({"text": "Hey, what's up?"})
+# Output: "Bonjour, comment allez-vous?"</code></pre>
+
+            <h3>Example 3: Parallel Processing</h3>
+            <pre><code class="language-python">from langchain_core.runnables import RunnableParallel
+
+text = "LangChain is a framework for building LLM applications."
+
+# Three different analyses
+summary_prompt = ChatPromptTemplate.from_template("Summarize: {text}")
+sentiment_prompt = ChatPromptTemplate.from_template("Sentiment of: {text}")
+language_prompt = ChatPromptTemplate.from_template("Language of: {text}")
+
+# Run all three in parallel
+parallel_chain = RunnableParallel({
+    "summary": summary_prompt | llm | StrOutputParser(),
+    "sentiment": sentiment_prompt | llm | StrOutputParser(),
+    "language": language_prompt | llm | StrOutputParser()
+})
+
+results = parallel_chain.invoke({"text": text})
+# {
+#   "summary": "Framework for LLM apps",
+#   "sentiment": "Neutral/Informative",
+#   "language": "English"
+# }</code></pre>
+        </section>
+
+        <section id="takeaways">
+            <div class="key-takeaway">
+                <h3>Key Takeaways</h3>
+                <ul>
+                    <li><strong>Chains connect steps:</strong> Output of one becomes input of next</li>
+                    <li><strong>LCEL uses | operator:</strong> Clean, readable syntax for pipelines</li>
+                    <li><strong>RunnablePassthrough:</strong> Pass or transform data in chains</li>
+                    <li><strong>Parallel execution:</strong> Run independent operations simultaneously</li>
+                    <li><strong>Composable & reusable:</strong> Build complex workflows from simple components</li>
+                </ul>
+            </div>
+
+            <h3>Further Reading</h3>
+            <ul>
+                <li><a href="https://python.langchain.com/docs/expression_language/">LCEL Documentation</a></li>
+                <li><a href="https://python.langchain.com/docs/modules/chains/">Chains Guide</a></li>
+            </ul>
+
+            <h3>Next Steps</h3>
+            <p>
+                Head to <strong>project.ipynb</strong> to build a content creation pipeline that generates,
+                translates, and optimizes marketing copy!
+            </p>
+
+            <p><strong>Preview of Day 3:</strong> Adding memory to chains so they can remember conversation history.</p>
+        </section>
+
+        <div class="navigation-buttons">
+            <a href="../day-01-prompts-and-basic-llm-calls/lesson.html" class="btn btn-secondary">← Day 1</a>
+            <a href="../day-03-memory-and-conversation/lesson.html" class="btn">Next: Day 3 →</a>
+        </div>
+    </div>
+
+    <script>
+        hljs.highlightAll();
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>

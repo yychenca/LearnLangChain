@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Day 9: Multi-Agent Systems - LangGraph Mastery</title>
+     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.95;
+            margin-bottom: 5px;
+        }
+
+        .progress {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        h4 {
+            color: #555;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            color: #e83e8c;
+        }
+
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            color: #f8f8f2;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .info-box {
+            background-color: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .success-box {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .highlight-box {
+            background-color: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .diagram-box {
+            background-color: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background-color: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #764ba2;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background-color: white;
+            border-radius: 8px;
+            margin-top: 40px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+ <div class="container">
+ <header>
+ <h1>Day 9: Multi-Agent Systems</h1>
+ <p>Building Collaborative AI Agents that Work Together</p>
+ </header>
+
+ <div class="content">
+ <div class="section">
+ <h2>Introduction</h2>
+ <p>
+ In Days 7-8, you learned how to build single-agent systems with state management and routing.
+ But what happens when a task is too complex for one agent? What if you need specialized
+ expertise from multiple perspectives?
+ </p>
+
+ <p>
+ Welcome to <strong>Multi-Agent Systems</strong> - where multiple AI agents with different
+ specializations collaborate to solve complex problems. Think of it as assembling an expert team
+ where each member has unique skills and they work together toward a common goal.
+ </p>
+
+ <div class="key-concept">
+ <h3>Why Multi-Agent Systems?</h3>
+ <ul>
+ <li><strong>Specialization:</strong> Each agent is expert in one area</li>
+ <li><strong>Division of Labor:</strong> Complex tasks broken into manageable pieces</li>
+ <li><strong>Quality:</strong> Multiple perspectives improve output quality</li>
+ <li><strong>Flexibility:</strong> Easy to add/remove agents as needs change</li>
+ <li><strong>Scalability:</strong> Agents can work in parallel</li>
+ </ul>
+ </div>
+ </div>
+
+ <div class="section">
+ <h2>1. Understanding Multi-Agent Collaboration</h2>
+
+ <h3>1.1 Real-World Analogy</h3>
+
+ <p>Imagine you're creating a marketing campaign for a new product:</p>
+
+ <div class="example">
+ <h4>Traditional Single-Agent Approach:</h4>
+ <p>One marketing generalist does everything:</p>
+ <ul>
+ <li>Research the market</li>
+ <li>Write the copy</li>
+ <li>Design the visuals</li>
+ <li>Review everything</li>
+ <li>Launch the campaign</li>
+ </ul>
+ <p><strong>Problem:</strong> Jack of all trades, master of none. Quality suffers.</p>
+ </div>
+
+ <div class="example">
+ <h4>Multi-Agent Approach:</h4>
+ <p>Specialized team works together:</p>
+ <ul>
+ <li> <strong>Market Researcher:</strong> Analyzes market trends and competitors</li>
+ <li> <strong>Copywriter:</strong> Creates compelling messaging</li>
+ <li> <strong>Designer:</strong> Develops visual assets</li>
+ <li> <strong>Creative Director:</strong> Reviews and provides feedback</li>
+ <li> <strong>Project Manager:</strong> Coordinates everything</li>
+ </ul>
+ <p><strong>Benefit:</strong> Each expert does what they do best. Higher quality output.</p>
+ </div>
+
+ <h3>1.2 Multi-Agent Architecture Patterns</h3>
+
+ <div class="diagram">
+<strong>Pattern 1: Sequential Pipeline</strong>
+
+Agent A → Agent B → Agent C → Agent D → Result
+
+Example: Research → Write → Review → Publish
+
+
+<strong>Pattern 2: Iterative Refinement</strong>
+
+Agent A → Agent B
+ ↓ ↓
+ ↓ [Quality Check]
+ ↓ ↓
+ ← Agent B ← [If quality low]
+ ↓
+ Finalize
+
+
+<strong>Pattern 3: Supervisor (Hierarchical)</strong>
+
+ Supervisor
+ ↓ ↓ ↓
+ Agent Agent Agent
+ A B C
+ ↓ ↓ ↓
+ Synthesize
+
+
+<strong>Pattern 4: Parallel Collaboration</strong>
+
+ Task
+
+ ↓ ↓ ↓
+ Agent Agent Agent
+ A B C
+
+ Combine
+ </div>
+
+ <h3>1.3 Key Components</h3>
+
+ <div class="agent-card">
+ <h4> Research Agent</h4>
+ <p><strong>Role:</strong> Gather information, facts, and background</p>
+ <p><strong>Skills:</strong> Information retrieval, fact-checking, synthesis</p>
+ <p><strong>Output:</strong> Comprehensive research report</p>
+ </div>
+
+ <div class="agent-card">
+ <h4> Writer Agent</h4>
+ <p><strong>Role:</strong> Create content based on research</p>
+ <p><strong>Skills:</strong> Writing, structure, clarity, engagement</p>
+ <p><strong>Output:</strong> Well-written draft content</p>
+ </div>
+
+ <div class="agent-card">
+ <h4> Critic Agent</h4>
+ <p><strong>Role:</strong> Review work and provide constructive feedback</p>
+ <p><strong>Skills:</strong> Quality assessment, error detection, improvement suggestions</p>
+ <p><strong>Output:</strong> Detailed feedback and quality score</p>
+ </div>
+
+ <div class="agent-card">
+ <h4> Synthesizer Agent</h4>
+ <p><strong>Role:</strong> Combine all outputs into polished final result</p>
+ <p><strong>Skills:</strong> Integration, conflict resolution, polishing</p>
+ <p><strong>Output:</strong> Final, production-ready deliverable</p>
+ </div>
+ </div>
+
+ <div class="section">
+ <h2>2. Implementing Multi-Agent Systems</h2>
+
+ <h3>2.1 State Management for Multiple Agents</h3>
+
+ <pre><code class="language-python">from typing import TypedDict, Annotated
+import operator
+
+class MultiAgentState(TypedDict):
+ """Shared state across all agents."""
+ task: str # Original task
+ research_results: str # From research agent
+ draft_content: str # From writer agent
+ feedback: str # From critic agent
+ final_output: str # From synthesizer
+ agent_steps: Annotated[list, operator.add] # Track all steps
+ iteration_count: int # Refinement cycles
+ quality_score: float # Quality rating</code></pre>
+
+ <div class="info">
+ <h4>Key Points:</h4>
+ <ul>
+ <li>Shared state allows agents to communicate</li>
+ <li>Each agent reads from and writes to specific state fields</li>
+ <li><code>agent_steps</code> accumulates to track the full journey</li>
+ <li><code>iteration_count</code> prevents infinite loops</li>
+ </ul>
+ </div>
+
+ <h3>2.2 Creating Specialized Agents</h3>
+
+ <pre><code class="language-python">class ResearchAgent:
+ """Agent specialized in research and information gathering."""
+
+ def __init__(self):
+ self.name = "research"
+ self.role = "Research Specialist"
+ self.system_prompt = """You are a Research Specialist.
+ Your job is to gather comprehensive, accurate information.
+
+ Provide:
+ - Key facts and data
+ - Background context
+ - Relevant sources
+ - Important details"""
+
+ def execute(self, task: str) -> dict:
+ """Execute research task."""
+ messages = [
+ SystemMessage(content=self.system_prompt),
+ HumanMessage(content=f"Research: {task}")
+ ]
+
+ response = llm.invoke(messages)
+
+ return {
+ "output": response.content,
+ "agent": self.name,
+ "action": "research_complete"
+ }</code></pre>
+
+ <h3>2.3 Agent Collaboration Flow</h3>
+
+ <pre><code class="language-python">def research_node(state: MultiAgentState) -> MultiAgentState:
+ """Research agent node."""
+ task = state["task"]
+
+ # Execute research
+ agent = get_agent("research")
+ result = agent.execute(task)
+
+ # Update state
+ return {
+ "research_results": result["output"],
+ "agent_steps": [{
+ "agent_name": "research",
+ "action": "research_complete",
+ "output": result["output"],
+ "timestamp": time.time()
+ }]
+ }
+
+def writer_node(state: MultiAgentState) -> MultiAgentState:
+ """Writer agent node."""
+ task = state["task"]
+ research = state["research_results"] # ← Read from previous agent
+ feedback = state.get("feedback", "") # ← Read critique (if exists)
+
+ # Build context for writer
+ context = f"""
+ Task: {task}
+
+ Research: {research}
+
+ Feedback: {feedback}
+ """
+
+ # Execute writing
+ agent = get_agent("writer")
+ result = agent.execute(context)
+
+ return {
+ "draft_content": result["output"],
+ "agent_steps": [{
+ "agent_name": "writer",
+ "action": "content_created",
+ "output": result["output"],
+ "timestamp": time.time()
+ }]
+ }</code></pre>
+
+ <h3>2.4 Quality-Driven Iteration</h3>
+
+ <pre><code class="language-python">def critic_node(state: MultiAgentState) -> MultiAgentState:
+ """Critic reviews and scores the work."""
+ draft = state["draft_content"]
+
+ agent = get_agent("critic")
+ result = agent.execute(draft)
+
+ # Extract quality score from feedback
+ quality_score = extract_score(result["output"]) # e.g., 8.5/10
+
+ return {
+ "feedback": result["output"],
+ "quality_score": quality_score,
+ "agent_steps": [{
+ "agent_name": "critic",
+ "action": "review_complete",
+ "output": result["output"],
+ "timestamp": time.time()
+ }]
+ }
+
+def should_iterate(state: MultiAgentState) -> str:
+ """Decide whether to iterate or finalize."""
+ iteration = state.get("iteration_count", 0)
+ max_iterations = state.get("max_iterations", 3)
+ quality = state.get("quality_score", 0)
+
+ # If quality is high enough OR we've hit max iterations
+ if quality >= 8.5 or iteration >= max_iterations:
+ return "synthesize" # Finalize
+ else:
+ return "refine" # Go back to writer with feedback</code></pre>
+
+ <div class="highlight">
+ <h4>Iteration Strategy:</h4>
+ <ul>
+ <li><strong>Low Quality (&lt; 8.5):</strong> Send back to writer with critic's feedback</li>
+ <li><strong>High Quality (≥ 8.5):</strong> Move to synthesizer to finalize</li>
+ <li><strong>Max Iterations Reached:</strong> Finalize even if quality isn't perfect</li>
+ </ul>
+ <p>This prevents infinite loops while ensuring quality.</p>
+ </div>
+
+ <h3>2.5 Building the Complete Graph</h3>
+
+ <pre><code class="language-python">from langgraph.graph import StateGraph, END
+
+def create_content_workflow():
+ """Create multi-agent content creation workflow."""
+ workflow = StateGraph(MultiAgentState)
+
+ # Add agent nodes
+ workflow.add_node("research", research_node)
+ workflow.add_node("writer", writer_node)
+ workflow.add_node("critic", critic_node)
+ workflow.add_node("synthesizer", synthesizer_node)
+
+ # Set entry point
+ workflow.set_entry_point("research")
+
+ # Linear flow: research → writer
+ workflow.add_edge("research", "writer")
+
+ # Writer → always goes to critic
+ workflow.add_edge("writer", "critic")
+
+ # Critic → conditional: iterate or synthesize
+ workflow.add_conditional_edges(
+ "critic",
+ should_iterate,
+ {
+ "refine": "writer", # Loop back with feedback
+ "synthesize": "synthesizer" # Finalize
+ }
+ )
+
+ # Synthesizer → END
+ workflow.add_edge("synthesizer", END)
+
+ # Compile with persistence
+ memory = SqliteSaver.from_conn_string("multi_agent.db")
+ return workflow.compile(checkpointer=memory)</code></pre>
+
+ <div class="flow-diagram">
+ <h4>Content Creation Workflow</h4>
+ <p style="font-family: monospace; white-space: pre; text-align: left;">
+ Research Agent
+ ↓
+ Writer Agent
+ ↓
+ Critic Agent
+ ↓
+ [Quality Check]
+ ↓
+
+ ↓ ↓
+Quality Quality
+ < 8.5 ≥ 8.5
+ ↓ ↓
+ Writer Synthesizer
+ (refine) ↓
+ ↑ END
+
+ </p>
+ </div>
+ </div>
+
+ <div class="section">
+ <h2>3. Advanced Multi-Agent Patterns</h2>
+
+ <h3>3.1 Task-Specific Workflows</h3>
+
+ <p>Different tasks require different agent combinations:</p>
+
+ <div class="example">
+ <h4>Content Creation Workflow:</h4>
+ <pre><code>Research → Writer → Critic → [iterate] → Synthesizer</code></pre>
+ <p><strong>Use Case:</strong> Blog posts, articles, marketing copy</p>
+ </div>
+
+ <div class="example">
+ <h4>Code Generation Workflow:</h4>
+ <pre><code>Research → Coder → Critic → [iterate] → Synthesizer</code></pre>
+ <p><strong>Use Case:</strong> Generate functions, APIs, scripts with tests</p>
+ </div>
+
+ <div class="example">
+ <h4>Data Analysis Workflow:</h4>
+ <pre><code>Research → Analyst → Critic → [iterate] → Synthesizer</code></pre>
+ <p><strong>Use Case:</strong> Business insights, trend analysis, recommendations</p>
+ </div>
+
+ <h3>3.2 Dynamic Agent Selection</h3>
+
+ <pre><code class="language-python">def select_workflow(task_type: str):
+ """Select appropriate workflow based on task type."""
+ workflows = {
+ "content": content_workflow,
+ "code": code_workflow,
+ "analysis": analysis_workflow,
+ "research": research_only_workflow
+ }
+
+ return workflows.get(task_type, content_workflow)
+
+# Usage
+task_type = detect_task_type(user_input) # "code", "content", etc.
+workflow = select_workflow(task_type)
+result = workflow.invoke(state, config)</code></pre>
+
+ <h3>3.3 Parallel Agent Execution</h3>
+
+ <p>For independent tasks, run agents in parallel:</p>
+
+ <pre><code class="language-python">async def run_parallel_agents(task: str):
+ """Run multiple agents concurrently."""
+ import asyncio
+
+ # Execute agents in parallel
+ research_task = research_agent.execute_async(task)
+ analysis_task = analyst_agent.execute_async(task)
+ market_task = market_agent.execute_async(task)
+
+ # Wait for all to complete
+ results = await asyncio.gather(
+ research_task,
+ analysis_task,
+ market_task
+ )
+
+ # Synthesize results
+ return synthesizer.combine(results)</code></pre>
+
+ <div class="info">
+ <h4>When to Use Parallel Execution:</h4>
+ <ul>
+ <li>Agents work independently (no dependencies)</li>
+ <li>Time-sensitive operations</li>
+ <li>Gathering diverse perspectives</li>
+ <li>Large-scale data processing</li>
+ </ul>
+ </div>
+
+ <h3>3.4 Agent Performance Tracking</h3>
+
+ <pre><code class="language-python">class BaseAgent:
+ """Base class with performance tracking."""
+
+ def __init__(self, name: str, role: str):
+ self.name = name
+ self.role = role
+ self.tasks_completed = 0
+ self.total_duration = 0.0
+
+ def execute(self, input_data: str):
+ """Execute with timing."""
+ start = time.time()
+
+ # Do work
+ result = self._process(input_data)
+
+ # Track metrics
+ duration = time.time() - start
+ self.tasks_completed += 1
+ self.total_duration += duration
+
+ return result
+
+ def get_stats(self):
+ """Get performance statistics."""
+ avg_duration = self.total_duration / self.tasks_completed
+ return {
+ "name": self.name,
+ "tasks_completed": self.tasks_completed,
+ "avg_duration": avg_duration
+ }</code></pre>
+ </div>
+
+ <div class="section">
+ <h2>4. Real-World Example: Blog Post Generation</h2>
+
+ <h3>Step-by-Step Walkthrough</h3>
+
+ <div class="example">
+ <h4>Task: "Write a blog post about renewable energy"</h4>
+
+ <p><strong>Step 1: Research Agent</strong></p>
+ <pre><code>Input: "renewable energy"
+Output:
+- Solar power costs decreased 90% since 2010
+- Wind energy now powers 20% of Europe
+- Battery technology improving rapidly
+- Government incentives driving adoption
+- Challenges: storage, grid integration</code></pre>
+
+ <p><strong>Step 2: Writer Agent (First Draft)</strong></p>
+ <pre><code>Input: Task + Research results
+Output:
+"The Future is Renewable: A Clean Energy Revolution
+
+Renewable energy is transforming how we power our world.
+Solar costs have plummeted 90% since 2010, making it
+cheaper than fossil fuels in many regions..."
+
+[500 word draft]</code></pre>
+
+ <p><strong>Step 3: Critic Agent (First Review)</strong></p>
+ <pre><code>Output:
+"Overall Assessment: Good start, needs improvement
+
+Strengths:
+- Clear introduction
+- Good use of statistics
+- Logical flow
+
+Areas for Improvement:
+- Add more specific examples
+- Discuss challenges more thoroughly
+- Include call-to-action
+
+Quality Score: 7.5/10"</code></pre>
+
+ <p><strong>Step 4: Writer Agent (Revision)</strong></p>
+ <pre><code>Input: Original draft + Critic feedback
+Output: [Improved 550 word article with examples,
+challenges section, and call-to-action]</code></pre>
+
+ <p><strong>Step 5: Critic Agent (Second Review)</strong></p>
+ <pre><code>Output:
+"Overall Assessment: Excellent work
+
+The revisions addressed all concerns.
+Strong examples, balanced perspective.
+
+Quality Score: 9.2/10"</code></pre>
+
+ <p><strong>Step 6: Synthesizer Agent</strong></p>
+ <pre><code>Input: Final draft + all feedback
+Output: [Polished, publication-ready blog post]</code></pre>
+ </div>
+
+ <div class="success">
+ <h4>Collaboration Benefits:</h4>
+ <ul>
+ <li> Research Agent ensured factual accuracy</li>
+ <li> Writer Agent created engaging content</li>
+ <li> Critic Agent improved quality through feedback</li>
+ <li> Iteration produced excellent final result (9.2/10)</li>
+ <li> Synthesizer polished for publication</li>
+ </ul>
+ </div>
+ </div>
+
+ <div class="section">
+ <h2>5. Best Practices</h2>
+
+ <table>
+ <tr>
+ <th>Practice</th>
+ <th>Why It Matters</th>
+ <th>How to Implement</th>
+ </tr>
+ <tr>
+ <td><strong>Clear Agent Roles</strong></td>
+ <td>Prevents overlap and confusion</td>
+ <td>Define specific responsibilities for each agent</td>
+ </tr>
+ <tr>
+ <td><strong>Shared State</strong></td>
+ <td>Enables agent communication</td>
+ <td>Use TypedDict with clear field names</td>
+ </tr>
+ <tr>
+ <td><strong>Quality Gates</strong></td>
+ <td>Ensures output meets standards</td>
+ <td>Implement scoring and iteration logic</td>
+ </tr>
+ <tr>
+ <td><strong>Max Iterations</strong></td>
+ <td>Prevents infinite loops</td>
+ <td>Always set <code>max_iterations</code> limit</td>
+ </tr>
+ <tr>
+ <td><strong>Agent Tracking</strong></td>
+ <td>Debugging and optimization</td>
+ <td>Log all agent steps with timestamps</td>
+ </tr>
+ <tr>
+ <td><strong>Graceful Degradation</strong></td>
+ <td>System continues if agent fails</td>
+ <td>Try-catch blocks with fallback logic</td>
+ </tr>
+ </table>
+
+ <div class="warning">
+ <h4>Common Pitfalls to Avoid:</h4>
+ <ul>
+ <li><strong>Too Many Agents:</strong> More isn't always better. 3-5 agents usually optimal</li>
+ <li><strong>No Quality Gates:</strong> Without iteration, quality suffers</li>
+ <li><strong>Infinite Loops:</strong> Always set max iterations</li>
+ <li><strong>Poor State Design:</strong> Unclear state fields cause confusion</li>
+ <li><strong>No Agent Tracking:</strong> Hard to debug without execution history</li>
+ </ul>
+ </div>
+ </div>
+
+ <div class="section">
+ <h2>6. Performance Optimization</h2>
+
+ <h3>6.1 Caching Agent Results</h3>
+
+ <pre><code class="language-python">from functools import lru_cache
+import hashlib
+
+@lru_cache(maxsize=100)
+def cached_research(topic_hash: str):
+ """Cache research results for similar topics."""
+ # Research is expensive, cache results
+ return research_agent.execute(topic)
+
+def research_with_cache(topic: str):
+ """Research with caching."""
+ topic_hash = hashlib.md5(topic.encode()).hexdigest()
+ return cached_research(topic_hash)</code></pre>
+
+ <h3>6.2 Parallel Execution for Independent Agents</h3>
+
+ <pre><code class="language-python"># Instead of sequential
+research_result = research_agent.execute()
+analysis_result = analyst_agent.execute()
+
+# Run in parallel
+import asyncio
+
+async def parallel_execution():
+ results = await asyncio.gather(
+ research_agent.execute_async(),
+ analyst_agent.execute_async()
+ )
+ return results</code></pre>
+
+ <h3>6.3 Early Termination</h3>
+
+ <pre><code class="language-python">def should_iterate(state):
+ quality = state["quality_score"]
+
+ # If quality is excellent, skip remaining iterations
+ if quality >= 9.5:
+ return "synthesize" # Early exit
+
+ # Normal iteration logic
+ # ...</code></pre>
+ </div>
+
+ <div class="section">
+ <h2>Summary</h2>
+
+ <div class="key-concept">
+ <h3>Key Takeaways</h3>
+ <ol>
+ <li><strong>Specialization:</strong> Each agent excels at one thing</li>
+ <li><strong>Collaboration:</strong> Agents communicate through shared state</li>
+ <li><strong>Iteration:</strong> Quality improves through feedback loops</li>
+ <li><strong>Orchestration:</strong> Coordinator/supervisor manages workflow</li>
+ <li><strong>Quality Gates:</strong> Ensure output meets standards</li>
+ <li><strong>Tracking:</strong> Monitor agent performance and execution</li>
+ </ol>
+ </div>
+
+ <table>
+ <tr>
+ <th>Agent Type</th>
+ <th>Primary Role</th>
+ <th>Key Skill</th>
+ </tr>
+ <tr>
+ <td>Research</td>
+ <td>Information Gathering</td>
+ <td>Fact-finding, synthesis</td>
+ </tr>
+ <tr>
+ <td>Writer</td>
+ <td>Content Creation</td>
+ <td>Clear communication</td>
+ </tr>
+ <tr>
+ <td>Critic</td>
+ <td>Quality Review</td>
+ <td>Constructive feedback</td>
+ </tr>
+ <tr>
+ <td>Synthesizer</td>
+ <td>Integration</td>
+ <td>Combining outputs</td>
+ </tr>
+ <tr>
+ <td>Coordinator</td>
+ <td>Orchestration</td>
+ <td>Workflow management</td>
+ </tr>
+ </table>
+ </div>
+
+ <div class="section">
+ <h2>Next Steps</h2>
+ <ol>
+ <li>Complete the full-stack application in <code>backend/</code> and <code>frontend/</code></li>
+ <li>Follow <code>instructions.md</code> for hands-on practice</li>
+ <li>Run the system: <code>python backend/app.py</code> and <code>streamlit run frontend/app.py</code></li>
+ <li>Test with different task types: content, code, analysis</li>
+ <li>Experiment with adding new agents</li>
+ <li>Move to Day 10: Human-in-the-Loop & Persistence</li>
+ </ol>
+ </div>
+ </div>
+
+ <div class="navigation-buttons">
+ <a href="../day-08-conditional-routing/lesson.html" class="btn btn-secondary">← Day 8</a>
+ <a href="../day-10-human-in-the-loop/lesson.html" class="btn">Next: Day 10 →</a>
+ </div>
+
+ <footer>
+ <p>Day 9: Multi-Agent Systems | LangGraph Mastery Course</p>
+ <p>Continue to Day 10: Human-in-the-Loop & Persistence</p>
+ </footer>
+ </div>
+</body>
+</html>
